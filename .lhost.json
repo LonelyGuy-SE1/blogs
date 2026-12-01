@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "blogs",
+  "subdomain": "blogs",
+  "domain": "lonelyguy.tech",
+  "framework": "static",
+  "gitBranch": "main"
+}

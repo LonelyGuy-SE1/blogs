@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Parallel environments made my trading sim 27% slower - Lonely Guy blogs</title>
+<meta name="description" content="Eight RL vectorization backends across eight environments, two of them trading sims. On the financial one, every parallel backend lost to a single process." />
+<meta name="author" content="Greeshma Surya" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+<link rel="canonical" href="https://blogs.lonelyguy.tech/articles/rl-throughput/" />
+<link rel="alternate" type="application/rss+xml" title="Lonely Guy blogs" href="https://blogs.lonelyguy.tech/feed.xml" />
+<meta property="og:site_name" content="Lonely Guy blogs" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Parallel environments made my trading sim 27% slower - Lonely Guy blogs" />
+<meta property="og:description" content="Eight RL vectorization backends across eight environments, two of them trading sims. On the financial one, every parallel backend lost to a single process." />
+<meta property="og:url" content="https://blogs.lonelyguy.tech/articles/rl-throughput/" />
+<meta property="og:image" content="https://blogs.lonelyguy.tech/assets/rl-throughput/cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_US" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@lonelyguyse1" />
+<meta name="twitter:creator" content="@lonelyguyse1" />
+<meta name="twitter:title" content="Parallel environments made my trading sim 27% slower - Lonely Guy blogs" />
+<meta name="twitter:description" content="Eight RL vectorization backends across eight environments, two of them trading sims. On the financial one, every parallel backend lost to a single process." />
+<meta name="twitter:image" content="https://blogs.lonelyguy.tech/assets/rl-throughput/cover.png" />
+<link rel="icon" href="/assets/SE1.jpg" />
+<link rel="stylesheet" href="/assets/main.css" />
+<style>
+  .blog-nav { display:flex; gap:18px; flex-wrap:wrap; }
+  .reader-body pre { overflow-x:auto; padding:16px; border:1px solid var(--line); background:rgba(255,107,53,.04); border-radius:4px; }
+  .reader-body table { width:100%; border-collapse:collapse; margin:22px 0; font-size:.94em; display:block; overflow-x:auto; }
+  .reader-body th, .reader-body td { border:1px solid var(--line); padding:9px 12px; text-align:left; }
+  .reader-body th { color:var(--text-gold); font-weight:600; }
+  .reader-body td { color:var(--muted); }
+  .reader-body h2 { margin:38px 0 14px; }
+  .reader-body h3 { margin:28px 0 10px; }
+  .reader-body ul { margin:16px 0; padding-left:22px; }
+  .reader-body li { margin:8px 0; color:var(--muted); }
+  .reader-body p { margin:16px 0; }
+  .post-tags { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 0; }
+  .post-tags span { font-size:.78em; border:1px solid var(--line); padding:3px 9px; border-radius:999px; color:var(--muted-gold); }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "Parallel environments made my trading sim 27% slower", "description": "Eight RL vectorization backends across eight environments, two of them trading sims. On the financial one, every parallel backend lost to a single process.", "image": "https://blogs.lonelyguy.tech/assets/rl-throughput/cover.png", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "url": "https://blogs.lonelyguy.tech/articles/rl-throughput/", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://blogs.lonelyguy.tech/articles/rl-throughput/"}, "author": {"@type": "Person", "name": "Greeshma Surya", "url": "https://www.lonelyguy.tech"}, "publisher": {"@type": "Person", "name": "Greeshma Surya", "url": "https://www.lonelyguy.tech"}, "keywords": "reinforcement learning, benchmarking, vectorization, pufferlib, envpool, brax"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "blogs", "item": "https://blogs.lonelyguy.tech/"}, {"@type": "ListItem", "position": 2, "name": "Parallel environments made my trading sim 27% slower", "item": "https://blogs.lonelyguy.tech/articles/rl-throughput/"}]}]}</script>
+</head>
+<body>
+<header class="site-header" id="top">
+  <div class="site-width header-inner">
+    <a class="brand" href="https://blogs.lonelyguy.tech/">
+      <img class="brand-mark" src="/assets/SE1.jpg" alt="" />
+      <span class="brand-copy"><strong>lonely guy</strong></span>
+    </a>
+    <nav class="breadcrumbs header-breadcrumbs" aria-label="Breadcrumb">
+      <ol class="breadcrumb-list"><li><a href="https://blogs.lonelyguy.tech/">blogs</a></li><li aria-current="page">Parallel environments made my trading sim 27% slower</li></ol>
+    </nav>
+    <div class="header-actions">
+      <nav class="header-nav blog-nav" aria-label="Header">
+        <a class="tab-button" href="https://blogs.lonelyguy.tech/" aria-selected="false">blogs</a>
+        <a class="tab-button" href="https://www.lonelyguy.tech/">home</a>
+        <a class="tab-button" href="https://www.lonelyguy.tech/stack">stack</a>
+        <a class="tab-button" href="https://www.lonelyguy.tech/updates">updates</a>
+      </nav>
+    </div>
+  </div>
+</header>
+<main class="site-width static-page" id="main"><article><div class="reader-head"><div><p class="reader-kicker">2026-12-01 / 4 min read</p><h1>Parallel environments made my trading sim 27% slower</h1></div><div class="reader-head-actions"><a href="/">back to blogs</a></div></div><p class="static-page-summary">Eight RL vectorization backends across eight environments, two of them trading sims. On the financial one, every parallel backend lost to a single process.</p><div class="post-tags"><span>reinforcement learning</span><span>benchmarking</span><span>vectorization</span><span>pufferlib</span><span>envpool</span><span>brax</span></div><div class="reader-body"><p>I measured eight environment vectorization backends across eight environments, expecting to confirm the standard advice: more worker processes, more throughput. On a stock trading environment, the advice was wrong by a wide margin.</p>
+<p>One process did 113,368 environment steps per second. Sixteen worker processes doing the same work managed 83,221. Gymnasium's async vectorization, the default choice in half the RL codebases I have read, managed 21,592.</p>
+<p>That is a 5.2x spread on identical hardware, on an environment that takes roughly nine microseconds to step. The overhead of handing work to another process is larger than the work being handed off.</p>
+<div class="reader-media"><picture><img src="/assets/rl-throughput/bars-stocks.png" alt="Stock trading environment throughput, single process against every parallel backend" loading="lazy" decoding="async"></picture></div>
+<h2>What I actually measured</h2>
+<p>Eight backends from five projects: Gymnasium's sync and async vectorizers, Stable-Baselines3's dummy and subprocess pools, PufferLib's serial and multiprocessing backends, EnvPool's C++ batch environment, and Brax running on the GPU through JAX.</p>
+<p>Each one steps a vectorized environment with a fixed random action vector. Three timed windows of three seconds per backend, after a one second warmup. No policy network, no optimizer, no reward shaping. This isolates the thing these projects actually compete on.</p>
+<p>Everything runs inside one Modal container on one resolved dependency set, so no backend gets a newer NumPy or Gymnasium than another. NumPy 2.5.5, Gymnasium 1.3.0, PufferLib 3.0.0, EnvPool 1.2.8, Brax 0.14.2, JAX 0.11.2.</p>
+<h2>The financial environments</h2>
+<p>Two of the eight environments are trading simulations, because that is where the money is and where almost nobody benchmarks this layer.</p>
+<p><code>finance/Stocks-v0</code> wraps gym-anytrading's <code>StocksEnv</code>: a 30 bar observation window over OHLCV data, two actions, buy or sell.</p>
+<p><code>finance/TradingEnv-v0</code> wraps gym-trading-env's <code>TradingEnv</code>: three positions, per-step fees and borrow interest, a richer observation.</p>
+<p>Both run on synthetic OHLCV generated from a seeded geometric random walk. That keeps the run reproducible offline and changes nothing about the cost of a step, which is what is being measured.</p>
+<table><thead><tr><th>backend</th><th>Stocks-v0</th><th>TradingEnv-v0</th></tr></thead><tbody><tr><td>pufferlib-serial</td><td>113,368</td><td>18,423</td></tr><tr><td>sb3-dummy</td><td>101,539</td><td>13,756</td></tr><tr><td>gymnasium-sync</td><td>95,843</td><td>14,543</td></tr><tr><td>pufferlib-multiproc</td><td>83,221</td><td>24,907</td></tr><tr><td>gymnasium-async</td><td>21,592</td><td>11,187</td></tr><tr><td>sb3-subproc</td><td>17,935</td><td>12,558</td></tr></tbody></table>
+<p>On the simpler trading environment, all three process based backends finish behind a single process. On the richer one, PufferLib's multiprocessing does win, but only by 35 percent over its own serial backend, and Gymnasium's async vectorizer is still the slowest thing on the board.</p>
+<div class="reader-media"><picture><img src="/assets/rl-throughput/bars-tradingenv.png" alt="Portfolio trading environment throughput" loading="lazy" decoding="async"></picture></div>
+<h2>The same eight backends on games and physics</h2>
+<div class="reader-media"><picture><img src="/assets/rl-throughput/matrix.png" alt="Relative throughput across all eight environments" loading="lazy" decoding="async"></picture></div>
+<p>The single process backends from all three CPU families land within a few percent of each other everywhere. That is the sanity check that the harness measures the same thing regardless of which library built it. Any large gap there would mean I broke something.</p>
+<p>The spread lives entirely in the parallel backends, and it does not follow one rule.</p>
+<p>On CartPole, PufferLib's process pool beats its own serial backend by 8x. On Stocks it loses to it. Both environments step in under fifteen microseconds. So "cheap environment, therefore parallelize" is not a rule you can apply without measuring, because the cost of moving work across a process boundary depends on what that particular environment sends back per step, not just on how fast it computes.</p>
+<p>I did not chase the exact mechanism in the trading environment. That is the honest part of the finding: the crossover is not predictable from the environment's shape or its step latency, so anyone quoting a single "fastest backend" is quoting their own environment.</p>
+<h2>The GPU result that flips everything</h2>
+<p>Every number above is at 32 parallel environments, which is a normal training configuration and also a terrible one for a GPU.</p>
+<div class="reader-media"><picture><img src="/assets/rl-throughput/scaling.png" alt="Throughput scaling from 32 to 2048 environments" loading="lazy" decoding="async"></picture></div>
+<p>Brax starts dead last, at a quarter of EnvPool, and finishes 2.3x ahead of it. It does not use cores at all. It batches the entire environment into one XLA computation and runs it on the L4, so throughput grows with batch size until the device saturates. EnvPool and PufferLib flatten out once they have filled 24 cores.</p>
+<p>If you benchmark a GPU native backend at 32 environments and conclude it is slow, you have benchmarked your batch size.</p>
+<h2>What I would actually do</h2>
+<p>If your environment is expensive per step (rigid body physics, rendering, long horizon simulation), use a batching backend. EnvPool beat everything on BipedalWalker by 2.3x, and MuJoCo Humanoid by 1.4x.</p>
+<p>If your environment is cheap and you need a lot of them, and you are willing to push the batch into the thousands, a GPU native backend wins by a factor of two or more.</p>
+<p>If you are building RL for trading, portfolio allocation, or anything else that steps through a pandas frame, test the single process path first. In my measurements the parallel backends were between 27 percent and 5x slower than doing the work inline. You are not compute bound, you are plumbing bound, and adding workers adds plumbing.</p>
+<p>And whatever you build, measure it. The rankings in this post are real, reproducible, and specific to these eight environments. Yours will differ.</p>
+<h2>Reproduce it</h2>
+<p>Everything is public: <a href="https://github.com/LonelyGuy-SE1/rl-throughput" target="_blank" rel="noreferrer">github.com/LonelyGuy-SE1/rl-throughput</a>.</p>
+<pre><code>pip install -e &quot;.[cloud,dev]&quot;
+modal run modal_app.py</code></pre>
+<p>Nineteen unit tests, a CI job, and the committed output of the run in <code>results/</code>. Adding a backend is one function and one registry line. A backend that raises gets recorded with its error instead of killing the run, which is how I found most of what is in this post.</p></div></article></main><footer class="site-footer" id="footer" data-nosnippet>
+  <div class="site-width footer-inner">
+    <p class="footer-kicker">stuck in my head while making this</p>
+    <blockquote class="footer-quote">
+      "Your enemy is a resilient one. The thing you all oppose isn't just me.
+      Nor is it heretics. It's part imagination and part curiosity. In short,
+      it's truth itself"
+    </blockquote>
+    <div class="footer-meta">
+      <span>this quote from ORB feels so deep, it was a banger. iykyk</span>
+      <a href="#top">back to top</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Lonely Guy. All rights reserved.</p>
+  </div>
+</footer>
+</body>
+</html>
